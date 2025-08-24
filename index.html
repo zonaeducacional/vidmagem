@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Criação: Gerador de Prompts</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e1e8ed;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.15);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: var(--light-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-button:hover {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            background: var(--card-bg);
+            color: var(--primary-color);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .tab-content {
+            padding: 40px;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .form-section:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--card-bg);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .helper-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--card-bg);
+        }
+
+        .checkbox-item:hover, .radio-item:hover {
+            border-color: var(--primary-color);
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .checkbox-item input, .radio-item input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .checkbox-item.checked, .radio-item.checked {
+            border-color: var(--primary-color);
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .output-section {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-header h3 {
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .output-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            resize: vertical;
+            white-space: pre-wrap;
+        }
+
+        .scene-block {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .scene-block:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+
+        .scene-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scene-counter {
+            background: var(--primary-color);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .remove-scene {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .progress-bar {
+            background: var(--border-color);
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: var(--primary-color);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transform: translateX(400px);
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .radio-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-navigation {
+                flex-direction: column;
+            }
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-hover);
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-magic"></i> Central de Criação</h1>
+            <p>Ferramenta profissional para geração de prompts de IA para vídeos e imagens</p>
+        </div>
+
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="showTab('video')">
+                <i class="fas fa-video"></i>
+                Gerador de Vídeo (JSON)
+            </button>
+            <button class="tab-button" onclick="showTab('imagem')">
+                <i class="fas fa-image"></i>
+                Gerador de Imagem (Texto)
+            </button>
+        </div>
+
+        <div class="tab-content">
+            <div id="video" class="tab-pane active">
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i>
+                        Configurações Globais do Vídeo
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="v-titulo">
+                            <i class="fas fa-heading"></i>
+                            Título do Vídeo
+                        </label>
+                        <input type="text" id="v-titulo" class="form-control" placeholder="Ex: A História de Salinas da Margarida">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="v-estilo">
+                            <i class="fas fa-palette"></i>
+                            Estilo Visual
+                        </label>
+                        <select id="v-estilo" class="form-control">
+                            <optgroup label="Realismo e Cinematografia">
+                                <option value="Cinematográfico, 8K, fotorealista, luz dramática, profundidade de campo rasa.">Cinematográfico / Fotorealista</option>
+                                <option value="Filmagem com drone, vista aérea, panorâmica, movimento suave.">Filmagem com Drone</option>
+                                <option value="Documentário de época, tons de sépia, granulado, imagens de arquivo.">Documentário de Época</option>
+                            </optgroup>
+                            <optgroup label="Animação">
+                                <option value="Animação 3D, estilo Pixar, renderização detalhada, personagens expressivos.">Animação 3D (Estilo Pixar)</option>
+                                <option value="Anime, estilo Studio Ghibli, cores pastéis, cenários pintados à mão.">Anime (Estilo Ghibli)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="v-musica">
+                            <i class="fas fa-music"></i>
+                            Descrição da Música de Fundo
+                        </label>
+                        <input type="text" id="v-musica" class="form-control" placeholder="Ex: Trilha sonora melancólica e investigativa, com piano.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="v-idioma">
+                            <i class="fas fa-language"></i>
+                            Idioma da Narração
+                        </label>
+                        <select id="v-idioma" class="form-control">
+                            <option value="Português do Brasil" selected>Português do Brasil</option>
+                            <option value="Sem narração">Sem narração</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="section-title">
+                            <i class="fas fa-film"></i>
+                            Cenas do Vídeo
+                        </h2>
+                        <button class="btn btn-primary" onclick="adicionarCena()">
+                            <i class="fas fa-plus"></i>
+                            Adicionar Cena
+                        </button>
+                    </div>
+                    
+                    <div class="stats-grid" id="video-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-scenes">0</div>
+                            <div class="stat-label">Cenas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-duration">0s</div>
+                            <div class="stat-label">Duração Total</div>
+                        </div>
+                    </div>
+
+                    <div id="scenes-container"></div>
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="gerarJSON()">
+                    <i class="fas fa-code"></i>
+                    Gerar JSON para Vídeo
+                </button>
+
+                <div class="output-section">
+                    <div class="output-header">
+                        <h3><i class="fas fa-file-code"></i> Resultado (Prompt JSON)</h3>
+                        <div>
+                            <button class="btn btn-primary" onclick="copiarOutput('json-output', this)">
+                                <i class="fas fa-copy"></i>
+                                Copiar
+                            </button>
+                            <button class="btn btn-secondary" onclick="limparOutput('json-output')">
+                                <i class="fas fa-trash"></i>
+                                Limpar
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="json-output" class="output-textarea" readonly placeholder="O seu prompt JSON para vídeo aparecerá aqui..."></textarea>
+                </div>
+            </div>
+
+            <div id="imagem" class="tab-pane">
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-paint-brush"></i>
+                        Construtor de Prompt para Imagem
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="img-subject">
+                            <i class="fas fa-eye"></i>
+                            Assunto Principal
+                        </label>
+                        <textarea id="img-subject" class="form-control" placeholder="Ex: um saveiro antigo ancorado nas águas calmas de Salinas da Margarida ao amanhecer"></textarea>
+                        <div class="helper-text">
+                            <i class="fas fa-info-circle"></i>
+                            Descreva detalhadamente o que você quer ver na imagem
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="img-style">
+                            <i class="fas fa-palette"></i>
+                            Tipo de Imagem / Estilo Base
+                        </label>
+                        <select id="img-style" class="form-control">
+                            <option value="Fotografia de época">Fotografia de Época</option>
+                            <option value="Foto cinematográfica">Foto Cinematográfica</option>
+                            <option value="Retrato fotorealista">Retrato Fotorealista</option>
+                            <option value="Pintura a óleo">Pintura a Óleo</option>
+                            <option value="Desenho a carvão">Desenho a Carvão</option>
+                            <option value="Aquarela">Aquarela</option>
+                            <option value="Anime">Anime</option>
+                            <option value="Arte digital">Arte Digital</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-lightbulb"></i>
+                        Detalhes e Atmosfera
+                    </h3>
+                    <div class="helper-text">
+                        <i class="fas fa-info-circle"></i>
+                        Selecione múltiplas opções para enriquecer sua imagem
+                    </div>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Luz de cinema, iluminação dramática">
+                            <span>Iluminação Dramática</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Iluminação volumétrica, raios de deus">
+                            <span>Raios de Deus</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Luz suave e difusa">
+                            <span>Luz Suave</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Golden hour">
+                            <span>Golden Hour</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Atmosfera onírica, etérea">
+                            <span>Atmosfera Onírica</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Clima misterioso, sombrio">
+                            <span>Clima Misterioso</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_details" value="Épico, grandioso, majestoso">
+                            <span>Épico / Grandioso</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-gem"></i>
+                        Qualidade e Resolução
+                    </h3>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_quality" value="Altamente detalhado, detalhes intrincados" checked>
+                            <span>Detalhes Intrincados</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_quality" value="Hiper-realista, fotorrealista" checked>
+                            <span>Hiper-realista</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_quality" value="Qualidade profissional, qualidade de estúdio">
+                            <span>Qualidade de Estúdio</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="img_quality" value="8K, altíssima resolução">
+                            <span>8K / Alta Resolução</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Parâmetros Técnicos
+                    </h3>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="margin-bottom: 15px; color: var(--secondary-color);">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                            Proporção da Imagem
+                        </h4>
+                        <div class="radio-grid">
+                            <label class="radio-item">
+                                <input type="radio" name="img_aspect_ratio" value="" checked>
+                                <span>Padrão</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_aspect_ratio" value="--ar 16:9">
+                                <span>16:9 (Widescreen)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_aspect_ratio" value="--ar 9:16">
+                                <span>9:16 (Vertical)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_aspect_ratio" value="--ar 1:1">
+                                <span>1:1 (Quadrado)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_aspect_ratio" value="--ar 3:2">
+                                <span>3:2 (Paisagem)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="margin-bottom: 15px; color: var(--secondary-color);">
+                            <i class="fas fa-code-branch"></i>
+                            Versão do Modelo
+                        </h4>
+                        <div class="radio-grid">
+                            <label class="radio-item">
+                                <input type="radio" name="img_version" value="" checked>
+                                <span>Padrão</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_version" value="--v 6.0">
+                                <span>Versão 6.0</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_version" value="--v 5.2">
+                                <span>Versão 5.2</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="margin-bottom: 15px; color: var(--secondary-color);">
+                            <i class="fas fa-paint-brush"></i>
+                            Estilo Principal
+                        </h4>
+                        <div class="radio-grid">
+                            <label class="radio-item">
+                                <input type="radio" name="img_style_mode" value="" checked>
+                                <span>Padrão</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_style_mode" value="--style raw">
+                                <span>Estilo Raw (Fotográfico)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_style_mode" value="--niji 6">
+                                <span>Estilo Niji (Anime)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="margin-bottom: 15px; color: var(--secondary-color);">
+                            <i class="fas fa-adjust"></i>
+                            Nível de Estilização
+                        </h4>
+                        <div class="radio-grid">
+                            <label class="radio-item">
+                                <input type="radio" name="img_stylize" value="" checked>
+                                <span>Padrão</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_stylize" value="--stylize 100">
+                                <span>Baixa</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_stylize" value="--stylize 250">
+                                <span>Média</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="img_stylize" value="--stylize 750">
+                                <span>Alta</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="gerarPromptImagem()">
+                    <i class="fas fa-magic"></i>
+                    Gerar Prompt de Imagem
+                </button>
+
+                <div class="output-section">
+                    <div class="output-header">
+                        <h3><i class="fas fa-file-alt"></i> Resultado (Prompt de Texto)</h3>
+                        <div>
+                            <button class="btn btn-primary" onclick="copiarOutput('image-output', this)">
+                                <i class="fas fa-copy"></i>
+                                Copiar
+                            </button>
+                            <button class="btn btn-secondary" onclick="limparOutput('image-output')">
+                                <i class="fas fa-trash"></i>
+                                Limpar
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="image-output" class="output-textarea" readonly placeholder="O seu prompt de texto para imagem aparecerá aqui..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="floating-action" onclick="scrollToTop()" title="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Estado global da aplicação
+        let sceneCounter = 0;
+        let currentTab = 'video';
+
+        // Função para mostrar toast de notificação
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // Função para alternar entre abas
+        function showTab(tabName) {
+            currentTab = tabName;
+            
+            // Esconder todas as abas
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            
+            // Remover classe ativa de todos os botões
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Mostrar aba ativa
+            const activePane = document.getElementById(tabName);
+            if (activePane) {
+                activePane.classList.add('active');
+            }
+            
+            // Ativar botão correspondente
+            const activeButton = Array.from(document.querySelectorAll('.tab-button'))
+                .find(btn => btn.getAttribute('onclick').includes(`'${tabName}'`));
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+        }
+
+        // Função para adicionar cena
+        function adicionarCena() {
+            sceneCounter++;
+            const sceneId = `scene-${sceneCounter}`;
+            const sceneNumber = document.querySelectorAll('.scene-block').length + 1;
+            
+            const sceneBlock = document.createElement('div');
+            sceneBlock.className = 'scene-block';
+            sceneBlock.id = sceneId;
+            
+            sceneBlock.innerHTML = `
+                <div class="scene-header">
+                    <div class="scene-counter">${sceneNumber}</div>
+                    <span>Cena ${sceneNumber}</span>
+                </div>
+                <button class="btn btn-danger remove-scene" onclick="removerCena(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+                
+                <div class="form-group">
+                    <label for="duracao-${sceneId}">
+                        <i class="fas fa-clock"></i>
+                        Duração (segundos)
+                    </label>
+                    <input type="number" id="duracao-${sceneId}" class="form-control" value="20" min="1" max="300" onchange="updateVideoStats()">
+                    <div class="helper-text">
+                        <i class="fas fa-info-circle"></i>
+                        A maioria das IAs atualmente gera clipes de 4 a 60 segundos por cena
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visual-${sceneId}">
+                        <i class="fas fa-eye"></i>
+                        Instrução Visual
+                    </label>
+                    <textarea id="visual-${sceneId}" class="form-control" placeholder="Descreva o que deve aparecer na tela..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="narracao-${sceneId}">
+                        <i class="fas fa-microphone"></i>
+                        Texto da Narração
+                    </label>
+                    <textarea id="narracao-${sceneId}" class="form-control" placeholder="Digite o texto do narrador..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sfx-${sceneId}">
+                        <i class="fas fa-volume-up"></i>
+                        Efeitos Sonoros
+                    </label>
+                    <input type="text" id="sfx-${sceneId}" class="form-control" placeholder="Ex: Som de ondas, vento...">
+                </div>
+            `;
+            
+            document.getElementById('scenes-container').appendChild(sceneBlock);
+            updateVideoStats();
+            
+            // Scroll suave para a nova cena
+            sceneBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            showToast(`Cena ${sceneNumber} adicionada com sucesso!`);
+        }
+
+        // Função para remover cena
+        function removerCena(button) {
+            const sceneBlock = button.closest('.scene-block');
+            const sceneNumber = sceneBlock.querySelector('.scene-counter').textContent;
+            
+            sceneBlock.remove();
+            
+            // Renumerar cenas restantes
+            document.querySelectorAll('.scene-block').forEach((scene, index) => {
+                const newNumber = index + 1;
+                scene.querySelector('.scene-counter').textContent = newNumber;
+                scene.querySelector('.scene-header span').textContent = `Cena ${newNumber}`;
+            });
+            
+            updateVideoStats();
+            showToast(`Cena ${sceneNumber} removida com sucesso!`);
+        }
+
+        // Função para atualizar estatísticas do vídeo
+        function updateVideoStats() {
+            const scenes = document.querySelectorAll('.scene-block');
+            const totalScenes = scenes.length;
+            let totalDuration = 0;
+            
+            scenes.forEach(scene => {
+                const durationInput = scene.querySelector('input[type="number"]');
+                totalDuration += parseInt(durationInput.value) || 0;
+            });
+            
+            document.getElementById('total-scenes').textContent = totalScenes;
+            document.getElementById('total-duration').textContent = `${totalDuration}s`;
+        }
+
+        // Função para gerar JSON do vídeo
+        function gerarJSON() {
+            const videoPrompt = {
+                titulo_do_video: document.getElementById('v-titulo').value,
+                estilo_visual: document.getElementById('v-estilo').value,
+                musica_de_fundo: document.getElementById('v-musica').value,
+                idioma_da_narracao: document.getElementById('v-idioma').value,
+                cenas: []
+            };
+
+            document.querySelectorAll('.scene-block').forEach((scene, index) => {
+                const sceneId = scene.id;
+                videoPrompt.cenas.push({
+                    numero_da_cena: index + 1,
+                    duracao_em_segundos: parseInt(scene.querySelector('input[type="number"]').value, 10),
+                    instrucao_visual: scene.querySelector(`textarea[id^="visual-"]`).value,
+                    texto_da_narracao: scene.querySelector(`textarea[id^="narracao-"]`).value,
+                    efeitos_sonoros: scene.querySelector(`input[id^="sfx-"]`).value
+                });
+            });
+
+            document.getElementById('json-output').value = JSON.stringify(videoPrompt, null, 2);
+            showToast('JSON gerado com sucesso!');
+        }
+
+        // Funções auxiliares para checkboxes e radios
+        function getCheckedValues(name) {
+            const checkedBoxes = document.querySelectorAll(`input[type="checkbox"][name="${name}"]:checked`);
+            return Array.from(checkedBoxes).map(checkbox => checkbox.value);
+        }
+
+        function getRadioValue(name) {
+            const selectedRadio = document.querySelector(`input[type="radio"][name="${name}"]:checked`);
+            return selectedRadio ? selectedRadio.value : '';
+        }
+
+        // Função para gerar prompt de imagem
+        function gerarPromptImagem() {
+            const subject = document.getElementById('img-subject').value.trim();
+            const style = document.getElementById('img-style').value;
+            const details = getCheckedValues('img_details');
+            const quality = getCheckedValues('img_quality');
+            
+            const params = [
+                getRadioValue('img_aspect_ratio'),
+                getRadioValue('img_version'),
+                getRadioValue('img_style_mode'),
+                getRadioValue('img_stylize')
+            ].filter(p => p);
+
+            const promptParts = [subject, style];
+            const allTextParts = [...promptParts, ...details, ...quality].filter(part => part && part.trim() !== '');
+            
+            let promptFinal = allTextParts.join(', ');
+            
+            if (params.length > 0) {
+                promptFinal += ' ' + params.join(' ');
+            }
+
+            document.getElementById('image-output').value = promptFinal;
+            showToast('Prompt de imagem gerado com sucesso!');
+        }
+
+        // Função para copiar output
+        function copiarOutput(elementId, button) {
+            const output = document.getElementById(elementId);
+            if (output.value === "") {
+                showToast('Nada para copiar!', 'warning');
+                return;
+            }
+
+            navigator.clipboard.writeText(output.value).then(() => {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                button.classList.add('btn-success');
+                button.classList.remove('btn-primary');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-primary');
+                }, 2000);
+                
+                showToast('Conteúdo copiado para a área de transferência!');
+            }).catch(() => {
+                showToast('Erro ao copiar conteúdo!', 'error');
+            });
+        }
+
+        // Função para limpar output
+        function limparOutput(elementId) {
+            document.getElementById(elementId).value = '';
+            showToast('Conteúdo limpo!');
+        }
+
+        // Função para scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event listeners para melhorar UX
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adicionar primeira cena automaticamente
+            if (currentTab === 'video') {
+                adicionarCena();
+            }
+
+            // Adicionar listeners para checkboxes e radios
+            document.addEventListener('change', function(e) {
+                if (e.target.type === 'checkbox') {
+                    const label = e.target.closest('.checkbox-item');
+                    if (label) {
+                        label.classList.toggle('checked', e.target.checked);
+                    }
+                }
+                
+                if (e.target.type === 'radio') {
+                    // Remover checked de todos os radios do mesmo grupo
+                    const groupName = e.target.name;
+                    document.querySelectorAll(`input[name="${groupName}"]`).forEach(radio => {
+                        const label = radio.closest('.radio-item');
+                        if (label) {
+                            label.classList.remove('checked');
+                        }
+                    });
+                    
+                    // Adicionar checked ao selecionado
+                    const label = e.target.closest('.radio-item');
+                    if (label) {
+                        label.classList.add('checked');
+                    }
+                }
+            });
+
+            // Inicializar estados dos checkboxes e radios marcados
+            document.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked').forEach(input => {
+                const label = input.closest('.checkbox-item, .radio-item');
+                if (label) {
+                    label.classList.add('checked');
+                }
+            });
+        });
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        showTab('video');
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        showTab('imagem');
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        if (currentTab === 'video') {
+                            gerarJSON();
+                        } else {
+                            gerarPromptImagem();
+                        }
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
